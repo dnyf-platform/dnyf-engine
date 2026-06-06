@@ -1,0 +1,36 @@
+#!/bin/bash
+
+echo "🧠 DNYF Security Gate: scanning staged files..."
+
+PATTERN="(AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z\-_]{35}|BEGIN RSA PRIVATE KEY|BEGIN PRIVATE KEY|access_key\s*=|secret_key\s*=|api_key\s*=)"
+
+FILES=$(git diff --cached --name-only)
+
+for file in $FILES; do
+
+  # 🚫 HARD EXCLUSION: dependency + cache layers
+  if [[ "$file" == cache/* ]] || \
+     [[ "$file" == node_modules/* ]] || \
+     [[ "$file" == .git/* ]]; then
+    echo "🟡 Skipping dependency file: $file"
+    continue
+  fi
+
+  # 🚫 TOOLING EXCLUSIONS
+  if [[ "$file" == .githooks/* ]] || \
+     [[ "$file" == scripts/* ]] || \
+     [[ "$file" == security-ci/* ]]; then
+    echo "🟡 Skipping system file: $file"
+    continue
+  fi
+
+  # 🔍 REAL SCAN ONLY ON SOURCE CODE
+  if grep -Ei "$PATTERN" "$file" >/dev/null 2>&1; then
+    echo "🚨 BLOCKED: REAL secret detected in $file"
+    exit 1
+  fi
+
+done
+
+echo "✅ Security scan passed."
+exit 0

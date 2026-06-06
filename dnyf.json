@@ -1,0 +1,15 @@
+{
+  "architecture": "monorepo",
+  "modules": {
+    "core-engine": "./engine",
+    "api-layer": "./backend",
+    "ui-shell": "./frontend",
+    "mobile": "./android",
+    "scripts": "./scripts"
+  },
+  "rules": {
+    "blockCrossSecretImports": true,
+    "strictBuildSeparation": true,
+    "allowSharedUtilsOnly": true
+  }
+}
